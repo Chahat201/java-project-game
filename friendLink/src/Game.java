@@ -3,12 +3,12 @@ import java.util.*;
 public class Game {
     private List<Player> players = new ArrayList<>();
     private final Scanner scanner = new Scanner(System.in);
+    private String currentQuestion;
 
     public void start() {
         System.out.println("=== Welcome to the Ito Game ===");
         setupPlayers();
-        String theme = Theme.getRandomTheme();
-        System.out.println("\nTheme: " + theme);
+        chooseCategory();
         assignNumbers();
         discussionPhase();
         sortingPhase();
@@ -16,15 +16,37 @@ public class Game {
     }
 
     private void setupPlayers() {
-        System.out.print("Enter number of players (2–8): ");
-        int count = scanner.nextInt();
-        scanner.nextLine(); // consume newline
+        System.out.print("Enter number of players (2 to 8): ");
+        int count = Integer.parseInt(scanner.nextLine());
 
         for (int i = 1; i <= count; i++) {
             System.out.print("Enter name of Player " + i + ": ");
             String name = scanner.nextLine();
             players.add(new Player(name));
         }
+    }
+
+    private void chooseCategory() {
+        System.out.println("\nChoose a category:");
+        List<String> cats = new ArrayList<>(QuestionBank.getCategories());
+        for (int i = 0; i < cats.size(); i++) {
+            System.out.println((i + 1) + ". " + cats.get(i));
+        }
+
+        int choice;
+        while (true) {
+            System.out.print("Enter your choice (1 to " + cats.size() + "): ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+                if (choice >= 1 && choice <= cats.size()) break;
+            } catch (Exception ignored) {}
+            System.out.println("Invalid choice, try again!");
+        }
+
+        String category = cats.get(choice - 1);
+        currentQuestion = QuestionBank.getRandomQuestion(category);
+        System.out.println("\nCategory: " + category);
+        System.out.println("Question: " + currentQuestion);
     }
 
     private void assignNumbers() {
@@ -40,8 +62,6 @@ public class Game {
             System.out.println("Your number is: " + p.getNumber());
             System.out.println("Press Enter to hide...");
             scanner.nextLine();
-            
-            // Clears screen (works in many terminals)
             System.out.print("\033[H\033[2J");
             System.out.flush();
         }
@@ -64,9 +84,11 @@ public class Game {
                     .findFirst()
                     .orElse(null);
             if (found != null) sorted.add(found);
+            else {
+                System.out.println("No player named " + name + ", try again.");
+                i--; // retry same position
+            }
         }
-
-        // Store for result check
         players = sorted;
     }
 
@@ -80,10 +102,8 @@ public class Game {
         }
 
         if (correct)
-            System.out.println("\n🎉 Great job! You sorted correctly!");
+            System.out.println("\n Great job! You sorted correctly!");
         else
-            System.out.println("\n😅 Almost there! Friendship always wins in Ito!");
+            System.out.println("\n Almost there! Friendship always wins in Ito!");
     }
 }
-
-
